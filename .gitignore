@@ -1,0 +1,38 @@
+# --- 本地开发工作区（仅本地，不入库） ---
+# 项目级指令 / 记忆路径
+CLAUDE.md
+# 项目级本地状态
+.claude/
+# docs/ 整体忽略：CHANGELOG.md、tasks/、mem/、agent-*-job.md
+docs/
+
+# --- IDE / OS noise ---
+.idea/
+.DS_Store
+
+# --- Secrets / credentials ---
+.env
+.env.*
+!.env.example
+proxy/
+
+# --- User data / sessions ---
+userdata/
+session/
+
+# --- Personal documents and exports ---
+*_article
+*.docx
+*.doc
+*.xlsx
+*.csv
+
+# --- Dependencies / build output ---
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+prisma/generated/
+
+# --- 本地参考仓库克隆 ---
+.ref/

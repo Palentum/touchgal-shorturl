@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 时间列一律用 timestamptz：存的是确定的时刻，不随数据库会话的时区设置变化
+
+// 短链：alias → 目标地址。status 0 = 启用，1 = 停用（停用后 /s/<alias> 回 410）。
+// created_by 是创建者的 TouchGal 用户 id（经 S2S 创建的为 0），
+// created_via 记来源：控制台为 "dashboard"，S2S 为所用 API Key 的名称。
+model short_link {
+  id              Int       @id @default(autoincrement())
+  alias           String    @unique @db.VarChar(32)
+  destination_url String    @db.VarChar(2048)
+  description     String    @default("") @db.VarChar(500)
+  status          Int       @default(0) @db.SmallInt
+  visit_count     BigInt    @default(0)
+  last_visited_at DateTime? @db.Timestamptz(3)
+  created_by      Int       @default(0)
+  created_via     String    @default("") @db.VarChar(100)
+
+  created DateTime @default(now()) @db.Timestamptz(3)
+  updated DateTime @updatedAt @db.Timestamptz(3)
+
+  // S2S 创建时按目标地址等值查找可复用的短链；hash 索引不受 btree 单行长度上限约束
+  @@index([destination_url], type: Hash)
+}
+
+// S2S 凭据。明文（slk_ 前缀）只在创建时返回一次，库里只存 SHA-256；
+// key_prefix 是明文开头的若干字符，仅用于在控制台辨认。
+model api_key {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique @db.VarChar(100)
+  key_hash     String    @unique @db.VarChar(64)
+  key_prefix   String    @db.VarChar(16)
+  disabled     Boolean   @default(false)
+  last_used_at DateTime? @db.Timestamptz(3)
+  created_by   Int       @default(0)
+
+  created DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// 控制台会话。id 是 cookie 里随机令牌的 SHA-256，令牌本身不落库。
+model admin_session {
+  id         String   @id @db.VarChar(64)
+  uid        Int
+  name       String
+  avatar     String   @default("")
+  expires_at DateTime @db.Timestamptz(3)
+
+  created DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([expires_at])
+}

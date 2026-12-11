@@ -1,0 +1,23 @@
+# 本地开发与集成测试用的 Postgres。只监听回环地址；
+# 起：pnpm db:up（带健康等待），停并清空数据卷：pnpm db:down。
+# 开发库是 shortlink；集成测试（pnpm test:db）在同一实例里自建并重置 shortlink_test。
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: dev-touchgal-shorturl-postgres
+    ports:
+      - '127.0.0.1:54329:5432'
+    environment:
+      POSTGRES_USER: shortlink
+      POSTGRES_PASSWORD: shortlink_dev_password
+      POSTGRES_DB: shortlink
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shortlink -d shortlink']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
